@@ -1,3 +1,5 @@
+name: minishop
+
 services:
   db:
     image: postgres:16
@@ -5,13 +7,13 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 1234
-      POSTGRES_DB: shopdb
+      POSTGRES_DB: postgres
     volumes:
       - db_data:/var/lib/postgresql/data
     networks:
       - shop_net
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d shopdb"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -21,7 +23,7 @@ services:
       context: ./catalog-api
     container_name: catalog_api
     environment:
-      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=shopdb;Username=postgres;Password=1234
+      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=catalog_db;Username=postgres;Password=1234
     ports:
       - "8081:8080"
     depends_on:
@@ -35,7 +37,7 @@ services:
       context: ./users-api
     container_name: users_api
     environment:
-      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=shopdb;Username=postgres;Password=1234
+      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=users_db;Username=postgres;Password=1234
     ports:
       - "8083:8080"
     depends_on:
@@ -49,7 +51,7 @@ services:
       context: ./orders-api
     container_name: orders_api
     environment:
-      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=shopdb;Username=postgres;Password=1234
+      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=orders_db;Username=postgres;Password=1234
       - CatalogApiUrl=http://catalog-api:8080
     ports:
       - "8082:8080"
